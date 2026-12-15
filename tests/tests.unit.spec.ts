@@ -1,18 +1,27 @@
 import { Faker, faker } from '@faker-js/faker'
-import { describe, expect, jest, test } from '@jest/globals'
 import { Injectable, Module, ValueProvider } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { Knex } from 'knex'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { KnexProviders, KnexTokens } from '../source'
 import { KnexConfigFactory } from '../source/knex.interfaces'
 import { KnexModule } from '../source/knex.module'
-
-jest.mock('knex', () => ({
-  knex: jest.fn().mockReturnValue({
-    destroy: jest.fn(),
-  }),
-}))
+import type { Knex } from 'knex'
 
 describe('Knex > Unit', () => {
+  // Клиент подменяется шпионом, а не vi.mock('knex'): при isolate: false мок модуля протёк бы в другие файлы
+  beforeEach(() => {
+    vi.spyOn(KnexProviders, 'getClient').mockReturnValue({
+      provide: KnexTokens.CLIENT,
+      useFactory: () => ({
+        destroy: vi.fn(),
+      }) as unknown as Knex,
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   test('forRoot()', async() => {
     const tBuilder = Test.createTestingModule({
       imports: [

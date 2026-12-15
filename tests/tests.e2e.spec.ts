@@ -1,20 +1,14 @@
 import { faker } from '@faker-js/faker'
-import { afterAll, beforeAll, describe, expect, test } from '@jest/globals'
-import { TestingKnexFactory } from './tests.factory'
-import { TTestingDocument } from './tests.types'
+import { describe, expect } from 'vitest'
+import { test, TTestingDocument } from './testing'
 
 describe('Knex > E2E', () => {
-  const tModule = new TestingKnexFactory()
-
-  beforeAll(tModule.init.bind(tModule))
-  afterAll(tModule.close.bind(tModule))
-
-  test('Check connection', async() => {
-    const isHealth = await tModule.service.ping()
+  test('Check connection', async({ knex }) => {
+    const isHealth = await knex.service.ping()
     expect(isHealth).toBe(true)
   })
 
-  test('Check write/read operations', async() => {
+  test('Check write/read operations', async({ knex }) => {
     const document: TTestingDocument = {
       id: faker.string.uuid(),
       visits: faker.number.int({ min: 1_000, max: 10_000 }),
@@ -22,8 +16,8 @@ describe('Knex > E2E', () => {
       updated: new Date(),
     }
 
-    await tModule.service.write(document)
-    const reply = await tModule.service.read(document.id)
+    await knex.service.write(document)
+    const reply = await knex.service.read(document.id)
 
     expect(reply).toBeDefined()
     expect(reply?.visits).toBe(document.visits)
