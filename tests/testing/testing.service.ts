@@ -1,8 +1,8 @@
 import { Injectable, OnModuleInit } from '@nestjs/common'
-import { Knex } from 'knex'
-import { QueryResult } from 'pg'
-import { InjectKnex } from '../source/knex.decorators'
+import { InjectKnex } from '../../source/knex.decorators'
 import { TTestingDocument } from './tests.types'
+import type { Knex } from 'knex'
+import type { QueryResult } from 'pg'
 
 @Injectable()
 export class TestingKnexService implements OnModuleInit {

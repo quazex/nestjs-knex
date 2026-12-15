@@ -1,8 +1,8 @@
 import { DynamicModule, Global, Module, OnModuleDestroy } from '@nestjs/common'
-import { Knex } from 'knex'
 import { InjectKnex } from './knex.decorators'
 import { KnexAsyncOptions } from './knex.interfaces'
 import { KnexProviders } from './knex.providers'
+import type { Knex } from 'knex'
 
 @Global()
 @Module({})
