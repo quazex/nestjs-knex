@@ -1,15 +1,13 @@
-import { DynamicModule, Global, Module, OnModuleDestroy } from '@nestjs/common'
+import { DynamicModule, OnApplicationShutdown } from '@nestjs/common'
 import { InjectKnex } from './knex.decorators'
 import { KnexAsyncOptions } from './knex.interfaces'
 import { KnexProviders } from './knex.providers'
 import type { Knex } from 'knex'
 
-@Global()
-@Module({})
-export class KnexModule implements OnModuleDestroy {
+export class KnexModule implements OnApplicationShutdown {
   constructor(@InjectKnex() private readonly client: Knex) {}
 
-  public async onModuleDestroy(): Promise<void> {
+  public async onApplicationShutdown(): Promise<void> {
     await this.client.destroy()
   }
 
@@ -19,6 +17,7 @@ export class KnexModule implements OnModuleDestroy {
 
     const dynamicModule: DynamicModule = {
       module: KnexModule,
+      global: true,
       providers: [
         optionsProvider,
         clientProvider,
@@ -37,6 +36,7 @@ export class KnexModule implements OnModuleDestroy {
 
     const dynamicModule: DynamicModule = {
       module: KnexModule,
+      global: true,
       imports: asyncOptions.imports,
       providers: [
         optionsProvider,
