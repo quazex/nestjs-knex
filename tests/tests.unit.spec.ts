@@ -1,7 +1,7 @@
 import { Faker, faker } from '@faker-js/faker'
 import { Injectable, Module, ValueProvider } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi, type Mock } from 'vitest'
 import { KnexProviders, KnexTokens } from '../source'
 import { KnexConfigFactory } from '../source/knex.interfaces'
 import { KnexModule } from '../source/knex.module'
@@ -121,5 +121,25 @@ describe('Knex > Unit', () => {
     expect(oModule).toBeInstanceOf(KnexModule)
 
     await tFixture.close()
+  })
+
+  test('Closes client after HTTP server on shutdown', async() => {
+    const tBuilder = Test.createTestingModule({
+      imports: [
+        KnexModule.forRoot({
+          client: 'pg',
+        }),
+      ],
+    })
+    const tFixture = await tBuilder.compile()
+
+    // В dispose() Nest останавливает HTTP сервер и микросервисы
+    const dispose = vi.spyOn(tFixture as unknown as { dispose: () => Promise<void> }, 'dispose')
+    const client = tFixture.get<{ destroy: Mock }>(KnexTokens.CLIENT)
+
+    await tFixture.close()
+
+    expect(client.destroy).toHaveBeenCalledOnce()
+    expect(client.destroy).toHaveBeenCalledAfter(dispose)
   })
 })

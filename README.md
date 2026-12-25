@@ -96,7 +96,7 @@ export class AppModule {}
 
 ### Connection and graceful shutdown
 
-By default, this module doesn't manage client connection on application bootstrap or shutdown. You can read more about lifecycle hooks on the NestJS [documentation page](https://docs.nestjs.com/fundamentals/lifecycle-events#application-shutdown).
+The module closes the client on shutdown, after the HTTP server has stopped, so you don't need to close it yourself. Enable shutdown hooks to run this on process signals such as `SIGTERM`. You can read more about lifecycle hooks on the NestJS [documentation page](https://docs.nestjs.com/fundamentals/lifecycle-events#application-shutdown).
 
 ```typescript
 // main.ts
@@ -106,22 +106,6 @@ const app = await NestFactory.create(AppModule);
 app.enableShutdownHooks(); // <<<
 
 await app.listen(process.env.PORT ?? 3000);
-```
-
-```typescript
-// app.bootstrap.ts
-import { Injectable, OnApplicationShutdown } from '@nestjs/common';
-import { InjectKnex } from '@quazex/nestjs-knex';
-import { Knex } from 'knex';
-
-@Injectable()
-export class AppBootstrap implements OnApplicationShutdown {
-    constructor(@InjectKnex() private readonly client: Knex) {}
-
-    public async onApplicationShutdown(): Promise<void> {
-        await this.client.destroy();
-    }
-}
 ```
 
 ## License
